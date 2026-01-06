@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Class Quiz Game</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    text-align: center;
+  }
+  .screen {
+    display: none;
+    margin-top: 40px;
+  }
+  button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  input {
+    padding: 8px;
+    font-size: 16px;
+    margin: 5px;
+  }
+  .box {
+    background: white;
+    padding: 20px;
+    margin: 20px auto;
+    width: 320px;
+    border: 2px solid black;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen" style="display:block;">
+  <h1>🎯 Quiz Game</h1>
+  <button onclick="goToSetup()">Let's Start</button>
+</div>
+
+<!-- SETUP SCREEN -->
+<div id="setupScreen" class="screen">
+  <h2>Teacher Setup</h2>
+
+  <input id="team1Name" placeholder="Team 1 Name"><br>
+  <input id="team2Name" placeholder="Team 2 Name"><br><br>
+
+  <input id="totalQuestionsInput" type="number" placeholder="Number of Questions"><br><br>
+
+  <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="screen">
+  <h2 id="turnText"></h2>
+  <h3>
+    Question <span id="questionCount">1</span> /
+    <span id="totalQText"></span>
+  </h3>
+
+  <div class="box">
+    <h3>🧑‍🏫 Ask a Question</h3>
+    <input id="playerName" placeholder="Player Name">
+  </div>
+
+  <button onclick="giveMarks(10)">+10</button>
+  <button onclick="giveMarks(5)">+5</button>
+  <button onclick="giveMarks(0)">0</button>
+
+  <h3 id="scoreBoard"></h3>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="screen">
+  <h1 id="winnerText"></h1>
+  <h2 id="finalScores"></h2>
+</div>
+
+<script>
+  let team1, team2;
+  let score1 = 0, score2 = 0;
+  let turn = 1;
+  let question = 1;
+  let totalQuestions = 0;
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.style.display = "none");
+    document.getElementById(id).style.display = "block";
+  }
+
+  function goToSetup() {
+    showScreen("setupScreen");
+  }
+
+  function startQuiz() {
+    team1 = document.getElementById("team1Name").value;
+    team2 = document.getElementById("team2Name").value;
+    totalQuestions = Number(document.getElementById("totalQuestionsInput").value);
+
+    if (!team1 || !team2 || totalQuestions <= 0) {
+      alert("Please enter team names and number of questions");
+      return;
+    }
+
+    score1 = 0;
+    score2 = 0;
+    turn = 1;
+    question = 1;
+
+    document.getElementById("totalQText").innerText = totalQuestions;
+
+    updateQuizUI();
+    showScreen("quizScreen");
+  }
+
+  function giveMarks(marks) {
+    if (turn === 1) score1 += marks;
+    else score2 += marks;
+
+    question++;
+
+    if (question > totalQuestions) {
+      showResult();
+      return;
+    }
+
+    turn = turn === 1 ? 2 : 1;
+    document.getElementById("playerName").value = "";
+    updateQuizUI();
+  }
+
+  function updateQuizUI() {
+    document.getElementById("turnText").innerText =
+      "Turn: " + (turn === 1 ? team1 : team2);
+
+    document.getElementById("questionCount").innerText = question;
+
+    document.getElementById("scoreBoard").innerText =
+      team1 + ": " + score1 + " | " + team2 + ": " + score2;
+  }
+
+  function showResult() {
+    showScreen("resultScreen");
+
+    let winner =
+      score1 > score2 ? team1 :
+      score2 > score1 ? team2 :
+      "It's a Draw";
+
+    document.getElementById("winnerText").innerText =
+      "🎉 Congratulations " + winner + " 🎉";
+
+    document.getElementById("finalScores").innerText =
+      team1 + ": " + score1 + " | " + team2 + ": " + score2;
+  }
+</script>
+
+</body>
+</html
